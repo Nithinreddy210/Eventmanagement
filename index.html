@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EventManager</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf9f7;--sur:#fff;--brd:#e8e4de;--txt:#1a1714;--mut:#6b6560;--pri:#2563eb;--red:#dc2626;--grn:#16a34a;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--sur);border-bottom:1px solid var(--brd);padding:.9rem 1.5rem;position:sticky;top:0;z-index:9}
+.hi{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brand{font-family:'DM Serif Display',serif;font-size:1.3rem;cursor:pointer}
+nav{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.nl{color:var(--mut);font-size:.9rem;cursor:pointer}.nl:hover{color:var(--pri)}
+.nu{font-size:.85rem;color:var(--mut)}
+main{flex:1;padding:2rem 1.5rem;max-width:960px;margin:0 auto;width:100%}
+footer{border-top:1px solid var(--brd);padding:1rem;font-size:.8rem;color:var(--mut);text-align:center}
+.btn{display:inline-flex;align-items:center;padding:.5rem 1.2rem;border-radius:var(--r);font-size:.9rem;font-weight:600;border:1.5px solid transparent;cursor:pointer;font-family:inherit;transition:.15s}
+.bp{background:var(--pri);color:#fff}.bp:hover{background:#1d4ed8}
+.bo{border-color:var(--brd);background:transparent;color:var(--txt)}.bo:hover{border-color:var(--pri);color:var(--pri)}
+.bd{background:var(--red);color:#fff}.bd:hover{background:#b91c1c}
+.bs{padding:.3rem .8rem;font-size:.8rem}.bl{padding:.7rem 1.6rem;font-size:1rem}.bf{width:100%;justify-content:center}
+.alert{padding:.8rem 1rem;border-radius:var(--r);margin-bottom:1.2rem;font-size:.9rem}
+.as{background:#f0fdf4;border:1px solid #bbf7d0;color:var(--grn)}.ae{background:#fef2f2;border:1px solid #fecaca;color:var(--red)}
+.page{display:none}.page.active{display:block;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:4rem 1rem 3rem}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,5vw,3rem);margin-bottom:.6rem}
+.hero p{color:var(--mut);font-size:1.05rem;margin-bottom:1.8rem}.hero .btn{margin:.3rem}
+.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:3rem}
+.fci{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:1.5rem;text-align:center}
+.fci span{font-size:2rem;display:block;margin-bottom:.6rem}.fci h3{font-size:.95rem;font-weight:600;margin-bottom:.3rem}.fci p{font-size:.85rem;color:var(--mut)}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.6rem}
+.ph h1{font-family:'DM Serif Display',serif;font-size:1.8rem}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
+.ec{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:1.4rem;display:flex;flex-direction:column;gap:.6rem;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.ec:hover{box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.ech{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.et{font-weight:600}.ed{font-size:.78rem;color:var(--pri);background:#eff6ff;padding:.15rem .5rem;border-radius:20px;white-space:nowrap}
+.edesc{font-size:.86rem;color:var(--mut);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.em{font-size:.82rem;color:var(--mut)}.ea{display:flex;gap:.5rem;margin-top:auto}
+.es{text-align:center;padding:3.5rem 1rem;color:var(--mut)}.es span{font-size:3rem;display:block;margin-bottom:.8rem}
+.es h3{color:var(--txt);margin-bottom:.4rem}.es p{margin-bottom:1.2rem}
+.fp{max-width:600px;margin:0 auto}
+.fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.fh h1{font-family:'DM Serif Display',serif;font-size:1.7rem}
+.card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:1.8rem;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.fg{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1.1rem}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+label{font-size:.86rem;font-weight:600}
+input,textarea{padding:.55rem .8rem;border:1.5px solid var(--brd);border-radius:var(--r);font-size:.92rem;font-family:inherit;background:var(--bg);width:100%;transition:.15s}
+input:focus,textarea:focus{outline:none;border-color:var(--pri);background:#fff}
+input.inv,textarea.inv{border-color:var(--red)}
+textarea{resize:vertical}
+.fe{font-size:.78rem;color:var(--red);display:none}.fe.on{display:block}
+.fa{display:flex;gap:.6rem;margin-top:1.3rem}
+.ac{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:2.2rem;max-width:400px;margin:2rem auto;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.ac h1{font-family:'DM Serif Display',serif;font-size:1.8rem;margin-bottom:.3rem}
+.ac p{color:var(--mut);font-size:.88rem;margin-bottom:1.5rem}
+.af{margin-top:1rem;font-size:.86rem;color:var(--mut);text-align:center}.af a{color:var(--pri);cursor:pointer}
+.ah{font-size:.78rem;color:var(--mut);text-align:center;margin-top:.5rem}.ah code{background:#f3f4f6;padding:.1rem .3rem;border-radius:4px}
+.aerr{background:#fef2f2;border:1px solid #fecaca;color:var(--red);padding:.75rem;border-radius:var(--r);font-size:.86rem;margin-bottom:1rem;display:none}.aerr.on{display:block}
+.dc{border-color:#fecaca}.dw{color:var(--red);font-weight:600;margin-bottom:1rem}
+dl{display:grid;grid-template-columns:100px 1fr;gap:.4rem .6rem;font-size:.88rem;margin-bottom:1.2rem}
+dt{font-weight:600}dd{color:var(--mut)}
+@media(max-width:520px){.fr{grid-template-columns:1fr}.ac{padding:1.5rem 1rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hi">
+    <span class="brand" onclick="go('home')">📅 EventManager</span>
+    <nav id="ng">
+      <span class="nl" onclick="go('login')">Login</span>
+      <button class="btn bp bs" onclick="go('register')">Register</button>
+    </nav>
+    <nav id="na" style="display:none">
+      <span class="nu">Hello, <strong id="nu"></strong></span>
+      <span class="nl" onclick="go('events')">My Events</span>
+      <span class="nl" onclick="go('create')">+ New</span>
+      <button class="btn bo bs" onclick="logout()">Logout</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <div id="al" style="display:none"></div>
+
+  <div id="p-home" class="page active">
+    <div class="hero">
+      <h1>Community Event Manager</h1>
+      <p>Create, manage, and share events with your community group.</p>
+      <button class="btn bp bl" id="hb1" onclick="go('login')">Get Started</button>
+      <button class="btn bo bl" id="hb2" onclick="go('register')">Create Account</button>
+    </div>
+    <div class="fc">
+      <div class="fci"><span>📝</span><h3>Create Events</h3><p>Add title, description, date, time and location.</p></div>
+      <div class="fci"><span>✏️</span><h3>Edit Anytime</h3><p>Plans change — update details whenever you need.</p></div>
+      <div class="fci"><span>🔒</span><h3>Secure Access</h3><p>Only you can manage your events after login.</p></div>
+    </div>
+  </div>
+
+  <div id="p-events" class="page">
+    <div class="ph"><h1>My Events</h1><button class="btn bp" onclick="go('create')">+ New Event</button></div>
+    <div id="ec"></div>
+  </div>
+
+  <div id="p-create" class="page">
+    <div class="fp">
+      <div class="fh"><h1>Create Event</h1><button class="btn bo bs" onclick="go('events')">← Back</button></div>
+      <div class="card">
+        <div class="fg"><label>Title</label><input id="ct" placeholder="e.g. Annual Picnic"><span id="cte" class="fe">Title is required.</span></div>
+        <div class="fg"><label>Description</label><textarea id="cd" rows="3" placeholder="Describe the event..."></textarea><span id="cde" class="fe">Description is required.</span></div>
+        <div class="fr">
+          <div class="fg"><label>Date</label><input id="cda" type="date"><span id="cdae" class="fe">Date is required.</span></div>
+          <div class="fg"><label>Time</label><input id="cti" type="time"><span id="ctie" class="fe">Time is required.</span></div>
+        </div>
+        <div class="fg"><label>Location</label><input id="cl" placeholder="e.g. Central Park"><span id="cle" class="fe">Location is required.</span></div>
+        <div class="fa"><button class="btn bp" onclick="doCreate()">Create Event</button><button class="btn bo" onclick="go('events')">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="p-edit" class="page">
+    <div class="fp">
+      <div class="fh"><h1>Edit Event</h1><button class="btn bo bs" onclick="go('events')">← Back</button></div>
+      <div class="card">
+        <div class="fg"><label>Title</label><input id="et"><span id="ete" class="fe">Title is required.</span></div>
+        <div class="fg"><label>Description</label><textarea id="ed" rows="3"></textarea><span id="ede" class="fe">Description is required.</span></div>
+        <div class="fr">
+          <div class="fg"><label>Date</label><input id="eda" type="date"><span id="edae" class="fe">Date is required.</span></div>
+          <div class="fg"><label>Time</label><input id="eti" type="time"><span id="etie" class="fe">Time is required.</span></div>
+        </div>
+        <div class="fg"><label>Location</label><input id="el"><span id="ele" class="fe">Location is required.</span></div>
+        <div class="fa"><button class="btn bp" onclick="doEdit()">Save Changes</button><button class="btn bo" onclick="go('events')">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="p-delete" class="page">
+    <div class="fp">
+      <div class="fh"><h1>Delete Event</h1></div>
+      <div class="card dc">
+        <p class="dw">⚠️ Are you sure? This cannot be undone.</p>
+        <dl id="dd"></dl>
+        <div class="fa"><button class="btn bd" onclick="doDelete()">Yes, Delete</button><button class="btn bo" onclick="go('events')">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="p-login" class="page">
+    <div class="ac">
+      <h1>Welcome Back</h1><p>Sign in to manage your events.</p>
+      <div id="le" class="aerr"></div>
+      <div class="fg"><label>Username</label><input id="lu" placeholder="Your username"><span id="lue" class="fe">Required.</span></div>
+      <div class="fg"><label>Password</label><input id="lp" type="password" placeholder="Your password"><span id="lpe" class="fe">Required.</span></div>
+      <button class="btn bp bf" onclick="doLogin()">Login</button>
+      <p class="af">No account? <a onclick="go('register')">Register here</a></p>
+      <p class="ah">Demo: <code>admin</code> / <code>admin123</code></p>
+    </div>
+  </div>
+
+  <div id="p-register" class="page">
+    <div class="ac">
+      <h1>Create Account</h1><p>Join to start managing community events.</p>
+      <div id="re" class="aerr"></div>
+      <div class="fg"><label>Username</label><input id="ru" placeholder="3–50 characters"><span id="rue" class="fe">Must be 3–50 characters.</span></div>
+      <div class="fg"><label>Password</label><input id="rp" type="password" placeholder="At least 6 characters"><span id="rpe" class="fe">At least 6 characters.</span></div>
+      <div class="fg"><label>Confirm Password</label><input id="rc" type="password" placeholder="Repeat password"><span id="rce" class="fe">Passwords do not match.</span></div>
+      <button class="btn bp bf" onclick="doRegister()">Create Account</button>
+      <p class="af">Have an account? <a onclick="go('login')">Login here</a></p>
+    </div>
+  </div>
+</main>
+<footer>EventManager &copy; 2025 — ASP.NET Core MVC Demo</footer>
+<script>
+const S={user:null,eid:null,did:null,nid:4,
+  users:[{id:1,u:'admin',p:'admin123'}],
+  evts:[
+    {id:1,uid:1,t:'Annual Community Picnic',d:'A fun outdoor gathering for all members. Bring food and enjoy games.',da:'2025-07-20',ti:'11:00',l:'Riverdale Park, Toronto'},
+    {id:2,uid:1,t:'Neighbourhood Clean-Up Day',d:'Join us to clean local streets. Gloves and bags provided.',da:'2025-06-08',ti:'09:00',l:'Main Street & 5th Ave'},
+    {id:3,uid:1,t:'Volunteer Appreciation Dinner',d:'A dinner to celebrate our dedicated volunteers for the year.',da:'2025-08-15',ti:'18:30',l:'Community Hall, Room A'}
+  ]};
+
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('p-'+p).classList.add('active');
+  document.getElementById('al').style.display='none';
+  if(p==='events')renderEvts();
+  if(p==='create')clr('ct,cd,cda,cti,cl'.split(','),'cte,cde,cdae,ctie,cle'.split(','));
+  if(p==='login'){clr(['lu','lp'],['lue','lpe']);document.getElementById('le').classList.remove('on');}
+  if(p==='register'){clr(['ru','rp','rc'],['rue','rpe','rce']);document.getElementById('re').classList.remove('on');}
+  if(p==='home'){
+    const a=S.user;
+    document.getElementById('hb1').textContent=a?'View My Events':'Get Started';
+    document.getElementById('hb1').onclick=a?()=>go('events'):()=>go('login');
+    document.getElementById('hb2').textContent=a?'+ Create Event':'Create Account';
+    document.getElementById('hb2').onclick=a?()=>go('create'):()=>go('register');
+  }
+}
+
+function clr(ids,eids){
+  ids.forEach(i=>{const el=document.getElementById(i);if(el){el.value='';el.classList.remove('inv');}});
+  eids.forEach(i=>{const el=document.getElementById(i);if(el)el.classList.remove('on');});
+}
+
+function flash(msg,type='as'){
+  const b=document.getElementById('al');
+  b.className='alert '+type;b.textContent=(type==='as'?'✅ ':'⚠️ ')+msg;b.style.display='block';
+  setTimeout(()=>b.style.display='none',4000);
+}
+
+function nav(){
+  const a=S.user;
+  document.getElementById('ng').style.display=a?'none':'flex';
+  document.getElementById('na').style.display=a?'flex':'none';
+  if(a)document.getElementById('nu').textContent=a.u;
+}
+
+function logout(){S.user=null;nav();go('home');flash('You have been logged out.');}
+
+function fe(iid,eid,bad){
+  document.getElementById(iid).classList.toggle('inv',bad);
+  document.getElementById(eid).classList.toggle('on',bad);
+  return bad;
+}
+
+function doLogin(){
+  const u=v('lu'),p=v('lp');
+  let err=fe('lu','lue',!u)|fe('lp','lpe',!p);if(err)return;
+  const usr=S.users.find(x=>x.u===u&&x.p===p);
+  if(!usr){const e=document.getElementById('le');e.textContent='Invalid username or password.';e.classList.add('on');return;}
+  S.user=usr;nav();go('events');flash('Welcome back, '+usr.u+'!');
+}
+
+function doRegister(){
+  const u=v('ru'),p=v('rp'),c=v('rc');
+  let err=fe('ru','rue',u.length<3||u.length>50)|fe('rp','rpe',p.length<6)|fe('rc','rce',p!==c);if(err)return;
+  if(S.users.find(x=>x.u===u)){const e=document.getElementById('re');e.textContent='Username already taken.';e.classList.add('on');return;}
+  S.users.push({id:S.users.length+1,u,p});go('login');flash('Account created! Please log in.');
+}
+
+function renderEvts(){
+  if(!S.user){go('login');return;}
+  const list=S.evts.filter(e=>e.uid===S.user.id).sort((a,b)=>a.da.localeCompare(b.da)||a.ti.localeCompare(b.ti));
+  const c=document.getElementById('ec');
+  if(!list.length){c.innerHTML=`<div class="es"><span>📭</span><h3>No events yet</h3><p>Get started by creating your first event.</p><button class="btn bp" onclick="go('create')">Create Event</button></div>`;return;}
+  c.innerHTML=`<div class="eg">${list.map(e=>`<div class="ec">
+    <div class="ech"><span class="et">${h(e.t)}</span><span class="ed">${fmtD(e.da)}</span></div>
+    <p class="edesc">${h(e.d)}</p>
+    <div class="em"><div>⏰ ${fmtT(e.ti)}</div><div>📍 ${h(e.l)}</div></div>
+    <div class="ea"><button class="btn bo bs" onclick="openEdit(${e.id})">Edit</button><button class="btn bd bs" onclick="openDel(${e.id})">Delete</button></div>
+  </div>`).join('')}</div>`;
+}
+
+function doCreate(){
+  const t=v('ct'),d=v('cd'),da=v('cda'),ti=v('cti'),l=v('cl');
+  let err=fe('ct','cte',!t)|fe('cd','cde',!d)|fe('cda','cdae',!da)|fe('cti','ctie',!ti)|fe('cl','cle',!l);if(err)return;
+  S.evts.push({id:S.nid++,uid:S.user.id,t,d,da,ti,l});go('events');flash(`Event "${t}" created.`);
+}
+
+function openEdit(id){
+  const e=S.evts.find(x=>x.id===id);if(!e)return;S.eid=id;
+  document.getElementById('et').value=e.t;document.getElementById('ed').value=e.d;
+  document.getElementById('eda').value=e.da;document.getElementById('eti').value=e.ti;document.getElementById('el').value=e.l;
+  clr([],['ete','ede','edae','etie','ele']);go('edit');
+}
+
+function doEdit(){
+  const t=v('et'),d=v('ed'),da=v('eda'),ti=v('eti'),l=v('el');
+  let err=fe('et','ete',!t)|fe('ed','ede',!d)|fe('eda','edae',!da)|fe('eti','etie',!ti)|fe('el','ele',!l);if(err)return;
+  const e=S.evts.find(x=>x.id===S.eid);if(e){e.t=t;e.d=d;e.da=da;e.ti=ti;e.l=l;}
+  go('events');flash(`Event "${t}" updated.`);
+}
+
+function openDel(id){
+  const e=S.evts.find(x=>x.id===id);if(!e)return;S.did=id;
+  document.getElementById('dd').innerHTML=`<dt>Title</dt><dd>${h(e.t)}</dd><dt>Description</dt><dd>${h(e.d)}</dd><dt>Date</dt><dd>${fmtD(e.da)}</dd><dt>Time</dt><dd>${fmtT(e.ti)}</dd><dt>Location</dt><dd>${h(e.l)}</dd>`;
+  go('delete');
+}
+
+function doDelete(){
+  const e=S.evts.find(x=>x.id===S.did);const t=e?e.t:'Event';
+  S.evts=S.evts.filter(x=>x.id!==S.did);go('events');flash(`"${t}" deleted.`);
+}
+
+function v(id){return(document.getElementById(id).value||'').trim();}
+function h(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtD(d){if(!d)return'';const[y,m,day]=d.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+parseInt(day)+', '+y;}
+function fmtT(t){if(!t)return'';const[h,m]=t.split(':');const hr=+h;return`${hr%12||12}:${m} ${hr<12?'AM':'PM'}`;}
+
+document.addEventListener('input',e=>{if(e.target.matches('input,textarea'))e.target.classList.remove('inv');});
+document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('rc').addEventListener('keydown',e=>{if(e.key==='Enter')doRegister();});
+</script>
+</body>
+</html>
